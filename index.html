@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>resonance | bio</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #000;
+            color: #fff;
+            font-family: 'Courier New', monospace;
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Matrix Rain Canvas */
+        #matrix {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            opacity: 0.25;
+        }
+
+        /* Main Container */
+        .container {
+            position: relative;
+            z-index: 10;
+            text-align: center;
+            opacity: 0;
+            animation: fadeIn 2s ease-out forwards;
+            padding: 2rem;
+            max-width: 800px;
+            width: 100%;
+        }
+
+        @keyframes fadeIn {
+            to { opacity: 1; }
+        }
+
+        /* Username */
+        .username {
+            font-size: 4rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+            text-shadow: 0 0 20px rgba(255, 255, 255, 0.5);
+            animation: glitch 3s infinite;
+            letter-spacing: 0.2em;
+        }
+
+        @keyframes glitch {
+            0%, 90%, 100% { transform: translate(0); }
+            92% { transform: translate(-2px, 2px); }
+            94% { transform: translate(2px, -2px); }
+            96% { transform: translate(-2px, 0); }
+            98% { transform: translate(2px, 0); }
+        }
+
+        /* Slogan */
+        .slogan {
+            font-size: 1.2rem;
+            color: #888;
+            margin-bottom: 3rem;
+            font-style: italic;
+            opacity: 0;
+            animation: fadeIn 1s ease-out 1s forwards;
+        }
+
+        /* Music Player */
+        .player {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+            opacity: 0;
+            animation: fadeIn 1s ease-out 1.5s forwards;
+        }
+
+        .player-btn {
+            background: none;
+            border: 1px solid #444;
+            color: #fff;
+            width: 40px;
+            height: 40px;
+            cursor: pointer;
+            font-size: 1.2rem;
+            transition: all 0.3s;
+            font-family: 'Courier New', monospace;
+        }
+
+        .player-btn:hover {
+            border-color: #fff;
+            background: rgba(255, 255, 255, 0.1);
+            transform: scale(1.1);
+        }
+
+        .play-text {
+            min-width: 80px;
+            font-size: 1.1rem;
+            letter-spacing: 0.1em;
+        }
+
+        /* Navigation */
+        .nav {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            opacity: 0;
+            animation: fadeIn 1s ease-out 2s forwards;
+            flex-wrap: wrap;
+        }
+
+        .nav-btn {
+            background: none;
+            border: none;
+            color: #666;
+            font-family: 'Courier New', monospace;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            padding: 0.5rem 1rem;
+            position: relative;
+        }
+
+        .nav-btn:hover {
+            color: #fff;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.8);
+        }
+
+        .nav-btn::before {
+            content: '[';
+            margin-right: 5px;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .nav-btn::after {
+            content: ']';
+            margin-left: 5px;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .nav-btn:hover::before,
+        .nav-btn:hover::after {
+            opacity: 1;
+        }
+
+        /* Content Section */
+        .content-section {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            z-index: 100;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+        }
+
+        .content-section.active {
+            display: flex;
+        }
+
+        .content-text {
+            max-width: 700px;
+            font-size: 1.1rem;
+            line-height: 1.8;
+            color: #ccc;
+            text-align: left;
+        }
+
+        .cursor {
+            display: inline-block;
+            width: 10px;
+            height: 1.2em;
+            background: #fff;
+            animation: blink 1s infinite;
+            vertical-align: text-bottom;
+            margin-left: 2px;
+        }
+
+        @keyframes blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0; }
+        }
+
+        .back-btn {
+            position: fixed;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%);
+            background: none;
+            border: 1px solid #444;
+            color: #888;
+            padding: 0.8rem 2rem;
+            font-family: 'Courier New', monospace;
+            cursor: pointer;
+            transition: all 0.3s;
+            opacity: 0;
+            animation: fadeIn 0.5s ease-out 0.5s forwards;
+        }
+
+        .back-btn:hover {
+            border-color: #fff;
+            color: #fff;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .username { font-size: 2.5rem; }
+            .slogan { font-size: 1rem; }
+            .nav { gap: 1rem; }
+            .player { gap: 1rem; }
+        }
+    </style>
+</head>
+<body>
+    <canvas id="matrix"></canvas>
+
+    <div class="container">
+        <h1 class="username">resonance</h1>
+        <p class="slogan">~ echoes in the void ~</p>
+        
+        <div class="player">
+            <button class="player-btn" onclick="changeVolume(-10)">−</button>
+            <span class="play-text" id="playText" onclick="togglePlay()">play</span>
+            <button class="player-btn" onclick="changeVolume(10)">+</button>
+        </div>
+
+        <nav class="nav">
+            <button class="nav-btn" onclick="showContent('bio')">bio</button>
+            <button class="nav-btn" onclick="showContent('knowledge')">knowledge</button>
+            <button class="nav-btn" onclick="showContent('inspired')">inspired</button>
+            <button class="nav-btn" onclick="window.open('https://t.me/resonancow', '_blank')">telegram</button>
+        </nav>
+    </div>
+
+    <!-- Content Sections -->
+    <div class="content-section" id="contentSection">
+        <div class="content-text" id="contentText"></div>
+        <button class="back-btn" onclick="hideContent()">[ back ]</button>
+    </div>
+
+    <audio id="audioPlayer" loop>
+        <source src="your-music.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        // Matrix Rain Effect - Black and White
+        const canvas = document.getElementById('matrix');
+        const ctx = canvas.getContext('2d');
+
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        const chars = '01 アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン';
+        const charArray = chars.split('');
+        const fontSize = 14;
+        const columns = canvas.width / fontSize;
+        const drops = [];
+
+        for (let i = 0; i < columns; i++) {
+            drops[i] = Math.random() * -100;
+        }
+
+        function drawMatrix() {
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            ctx.fillStyle = '#ccc';
+            ctx.font = fontSize + 'px monospace';
+
+            for (let i = 0; i < drops.length; i++) {
+                const char = charArray[Math.floor(Math.random() * charArray.length)];
+                ctx.fillText(char, i * fontSize, drops[i] * fontSize);
+
+                if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+                    drops[i] = 0;
+                }
+                drops[i]++;
+            }
+        }
+
+        setInterval(drawMatrix, 35);
+
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+
+        // Audio Player
+        const audio = document.getElementById('audioPlayer');
+        const playText = document.getElementById('playText');
+        let isPlaying = false;
+        let volume = 50;
+
+        audio.volume = volume / 100;
+
+        function togglePlay() {
+            if (isPlaying) {
+                audio.pause();
+                playText.textContent = 'play';
+            } else {
+                audio.play();
+                playText.textContent = 'pause';
+            }
+            isPlaying = !isPlaying;
+        }
+
+        function changeVolume(delta) {
+            volume = Math.max(0, Math.min(100, volume + delta));
+            audio.volume = volume / 100;
+            if (!isPlaying) {
+                playText.textContent = volume + '%';
+                setTimeout(() => {
+                    if (!isPlaying) playText.textContent = 'play';
+                }, 2000);
+            }
+        }
+
+        // Typewriter Effect with Bubble Pop Sound
+        const contents = {
+            bio: `Я resonance. Пишу код, решаю задачи, создаю полезные вещи.
+
+Работаю с веб-технологиями, люблю чистый и понятный код. Постоянно учусь новому.
+
+В свободное время читаю, гуляю, слушаю музыку.`,
+
+            knowledge: `Технологии, с которыми я работаю:
+
+• Языки: JavaScript, Python, Rust, Go
+• Frontend: React, Vue, Three.js, WebGL
+• Backend: Node.js, PostgreSQL, Redis
+• DevOps: Docker, Kubernetes, AWS
+• Crypto: Web3, Smart Contracts, DeFi
+
+Постоянно изучаю что-то новое. Сейчас погружен в мир машинного обучения и квантовых вычислений.`,
+
+            inspired: `Вдохновляюсь:
+
+→ Природой и её алгоритмами
+→ Хорошей музыкой
+→ Философией стоицизма
+→ Киберпанк эстетикой
+→ Открытым исходным кодом
+→ Людьми, которые не боятся быть другими
+→ Прогулками по городу
+→ Кофе по утрам
+
+"Сложность — это простота, которую ещё не разложили на части"`
+        };
+
+        // Create bubble pop sound using Web Audio API
+        const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        
+        function playKeySound() {
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            // Bubble-like sound: soft sine wave with quick decay
+            oscillator.frequency.value = 400 + Math.random() * 300;
+            oscillator.type = 'sine';
+            
+            // Very soft and short
+            gainNode.gain.setValueAtTime(0.015, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + 0.08);
+            
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + 0.08);
+        }
+
+        function typeText(text, callback) {
+            const element = document.getElementById('contentText');
+            element.innerHTML = '';
+            let i = 0;
+            
+            function type() {
+                if (i < text.length) {
+                    const char = text[i];
+                    if (char === '\n') {
+                        element.innerHTML += '<br>';
+                    } else {
+                        element.innerHTML += char;
+                        playKeySound();
+                    }
+                    i++;
+                    setTimeout(type, 30 + Math.random() * 50);
+                } else {
+                    element.innerHTML += '<span class="cursor"></span>';
+                    if (callback) callback();
+                }
+            }
+            
+            type();
+        }
+
+        function showContent(type) {
+            const section = document.getElementById('contentSection');
+            section.classList.add('active');
+            
+            // Resume audio context if suspended (browser policy)
+            if (audioContext.state === 'suspended') {
+                audioContext.resume();
+            }
+            
+            typeText(contents[type]);
+        }
+
+        function hideContent() {
+            const section = document.getElementById('contentSection');
+            section.classList.remove('active');
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            // Preload audio if needed
+        });
+    </script>
+</body>
+</html>
